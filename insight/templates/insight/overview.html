@@ -1,0 +1,71 @@
+{% extends "insight/base.html" %}
+{% load static %}
+{% block title %}서울시 산업 현황 대시보드 · SeoulBiz Insight{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>서울시 산업 현황 대시보드</h1>
+    <p class="sub">서울 25개 자치구 × 19개 산업대분류 — 사업체 수·종사자 수 실측 통계로 보는 서울 산업 지도</p>
+  </div>
+  <div class="filterbar">
+    <label class="ctl"><span>기준연도</span><select id="f-year" aria-label="기준연도"></select></label>
+    <label class="ctl"><span>자치구</span><select id="f-district" aria-label="자치구"><option value="">서울시 전체</option></select></label>
+    <label class="ctl"><span>업종</span><select id="f-industry" aria-label="업종"><option value="">전체 업종</option></select></label>
+    <button class="btn-ghost" id="f-reset" type="button">초기화</button>
+  </div>
+</div>
+
+<div class="notice-banner">
+  <span><b>데이터 출처</b> 서울특별시 사업체조사 보고서(2024년 기준, 조사기준시점 2024-12-31) · 제11차 한국표준산업분류</span>
+  <span>· <b>질문</b> “서울에서 어떤 업종이 성장하고 있으며, 어떤 지역과 업종에 정책적 지원이 필요한가?”</span>
+  <span>· <b>원칙</b> 사업체 수 감소만으로 위기를 단정하지 않고 고용·특화도·규모·변동성을 함께 봅니다.</span>
+</div>
+
+<section class="kpi-row" id="kpi-row" aria-label="핵심 지표">
+  <div class="kpi-card"><div class="kpi-label">총 사업체 수</div><div class="kpi-value" id="kpi-est">—</div><div class="kpi-foot" id="kpi-est-foot"></div></div>
+  <div class="kpi-card"><div class="kpi-label">총 종사자 수</div><div class="kpi-value" id="kpi-wrk">—</div><div class="kpi-foot" id="kpi-wrk-foot"></div></div>
+  <div class="kpi-card accent-orange"><div class="kpi-label">평균 종사자 규모</div><div class="kpi-value" id="kpi-avg">—</div><div class="kpi-foot" id="kpi-avg-foot"></div></div>
+  <div class="kpi-card accent-orange"><div class="kpi-label">성장 업종 수</div><div class="kpi-value" id="kpi-grow">—</div><div class="kpi-foot" id="kpi-grow-foot"></div></div>
+  <div class="kpi-card accent-crimson"><div class="kpi-label">고위험 모니터링 구×업종</div><div class="kpi-value" id="kpi-risk">—</div><div class="kpi-foot" id="kpi-risk-foot"></div></div>
+</section>
+
+<section class="grid-overview">
+  <div class="card map-card">
+    <div class="card-head">
+      <h2>서울시 25개 자치구 지도 <span class="muted" id="map-sub">사업체 수</span></h2>
+      <div class="seg-pills" id="map-pills" role="tablist" aria-label="지도 지표 전환">
+        <button type="button" data-metric="establishments" class="on">사업체 수</button>
+        <button type="button" data-metric="workers">종사자 수</button>
+        <button type="button" data-metric="density">종사자 밀도</button>
+        <button type="button" data-metric="growth">성장률</button>
+        <button type="button" data-metric="support">지원 필요 지수</button>
+      </div>
+    </div>
+    <div class="map-wrap">
+      <svg id="seoul-map" viewBox="0 0 980 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="서울시 25개 자치구 단계구분도"></svg>
+      <div class="map-tooltip" id="map-tip"></div>
+      <div class="district-info" id="district-info" style="display:none"></div>
+    </div>
+  </div>
+  <aside class="side-col">
+    <div class="card donut-card">
+      <div class="card-head"><h2>산업군별 구성 비중</h2><span class="muted" id="donut-sub">서울시 전체 · 사업체 수</span></div>
+      <div class="donut-wrap">
+        <div id="donut"></div>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>
+      <div class="chart-tip" id="donut-tip"></div>
+    </div>
+    <div class="card top-card">
+      <div class="card-head"><h2>자치구 TOP 10</h2><span class="muted" id="top10-sub">사업체 수 기준</span></div>
+      <div id="top10"></div>
+    </div>
+  </aside>
+</section>
+{{ geo|json_script:"geo-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'insight/vendor/d3.v7.min.js' %}"></script>
+<script src="{% static 'insight/js/common.js' %}"></script>
+<script src="{% static 'insight/js/overview.js' %}"></script>
+{% endblock %}

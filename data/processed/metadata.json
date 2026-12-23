@@ -1,0 +1,73 @@
+{
+  "project": "SeoulBiz Insight",
+  "snapshot_date": "2024-12-31",
+  "snapshot_label": "2024년 기준 (2025년 조사)",
+  "years": [
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "primary_source": {
+    "name": "서울특별시 사업체조사 (서울특별시 사업체조사 보고서)",
+    "publisher": "서울특별시 데이터전략과",
+    "url": "https://data.seoul.go.kr/dataList/DT201004O0400042002/S/2/datasetView.do",
+    "report_url": "http://stat.ep.go.kr/wt/wt20/wt204010.do?articleNo=266",
+    "survey_stats_approval": "통계법 제15조·제17조·제18조 (승인번호 제201005호)",
+    "units": {
+      "establishments": "개",
+      "workers": "명"
+    },
+    "years_used": {
+      "2024": {
+        "file": "seoul_biz_report_2024.pdf",
+        "classification": "제11차 한국표준산업분류",
+        "basis": "2024-12-31"
+      },
+      "2023": {
+        "file": "seoul_biz_2023_seocho.pdf",
+        "classification": "제10차 한국표준산업분류",
+        "basis": "2023-12-31"
+      },
+      "2022": {
+        "file": "seoul_biz_report_2022.pdf",
+        "classification": "제10차 한국표준산업분류",
+        "basis": "2022-12-31"
+      },
+      "2021": {
+        "file": "seoul_biz_report_2021.pdf",
+        "classification": "제10차 한국표준산업분류",
+        "basis": "2021-12-31"
+      }
+    },
+    "table": "'1. 산업대분류 및 서울특별시 구별 현황' (19개 산업대분류 A~S × 25개 자치구 + 서울특별시)",
+    "suppression_rule": "사업체 2개 이하 셀은 비밀보호로 공개하지 않음(×). 본 데이터에서는 결측(None)으로 두고 합계 계산 시 0으로 처리"
+  },
+  "geo_source": {
+    "name": "southkorea/seoul-maps (kostat/2013/json/seoul_municipalities_geo_simple.json)",
+    "url": "https://github.com/southkorea/seoul-maps",
+    "note": "2013년 기준 자치구 경계(행정구역 개편 없음). 면적·중심점은 경계 좌표에서 계산"
+  },
+  "supplementary": {
+    "fields": [
+      "sales_index",
+      "footfall_index",
+      "closure_rate_pct",
+      "opening_rate_pct"
+    ],
+    "is_simulated": true,
+    "note": "서울시 상권분석서비스(추정매출·유동인구) 및 폐업률 통계는 공공데이터 API 인증키가 필요하여 미연동 상태에서는 시뮬레이션 값으로 채움. collectors/seoul_open_data.py에 API 키를 설정해 실행하면 실측값으로 교체됨."
+  },
+  "caveats": [
+    "2024년 기준 보고서부터 제11차 한국표준산업분류가 적용되어 2023년 이하(제10차)와 산업대분류 경계가 일부 다를 수 있음(서울시는 2020~2023년 시계열을 제11차로 재분류하여 제공).",
+    "2020년 기준 이후 기업통계등록부(SBR) 기반 등록조사로 전환되어 2019년 이전과 직접 비교는 부적절.",
+    "사업체 수 증감만으로 업종의 위기를 단정하지 않으며, 종사자 수·특화도(LQ)·고용 규모·변동성을 함께 종합해 판단함.",
+    "종사자 밀도는 '종사자 수 ÷ 자치구 면적(㎢)', 평균 종사자 규모는 '종사자 수 ÷ 사업체 수'로 계산."
+  ],
+  "counts": {
+    "districts": 25,
+    "industries": 19,
+    "years": 4,
+    "records": 1900
+  }
+}

@@ -1,0 +1,76 @@
+{% extends "insight/base.html" %}
+{% load static %}
+{% block title %}업종별 성장·쇠퇴 분석 · SeoulBiz Insight{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>업종별 성장·쇠퇴 분석</h1>
+    <p class="sub">연도별 사업체·종사자 증감률과 성장·쇠퇴 4분면 — 서울 19개 산업대분류</p>
+  </div>
+  <div class="filterbar">
+    <label class="ctl"><span>기준연도</span><select id="i-year" aria-label="기준연도"></select></label>
+    <label class="ctl"><span>업종</span><select id="i-industry" aria-label="업종"></select></label>
+    <div class="seg-pills" id="i-metric-pills" role="tablist" aria-label="규모 지표 전환">
+      <button type="button" data-metric="establishments" class="on">사업체 수</button>
+      <button type="button" data-metric="workers">종사자 수</button>
+    </div>
+  </div>
+</div>
+
+<div class="notice-banner">
+  <span><b>증감률 공식</b> (당해연도 − 전년도) ÷ 전년도 × 100</span>
+  <span>· <b>전망(2025~2027)</b> 2021~2024 실측치의 단순 선형 추세 외삽 — <b>참고용 추정이며 인과 예측이 아닙니다</b></span>
+  <span>· <b>분류 주의</b> 2024년은 제11차 표준산업분류 적용(우편업 J→H, 사회보장보험 K→O 이동)으로 J·H·K·O 해석 시 주의</span>
+</div>
+
+<div class="grid-industries-top">
+  <div class="card trend-card">
+    <div class="card-head">
+      <h2 id="trend-title">업종 추이 및 전망</h2>
+      <span class="muted">네이비 실선 = 규모(좌축) · 레드 점선 = 증감률(우축) · 음영 = 전망(추세 기반 추정)</span>
+    </div>
+    <div class="trend-wrap">
+      <svg id="trend-chart" viewBox="0 0 830 306" preserveAspectRatio="xMidYMid meet" role="img" aria-label="업종 규모 및 증감률 이중축 추이 차트"></svg>
+      <div class="chart-tip" id="trend-tip"></div>
+    </div>
+  </div>
+  <div class="card summary-card" id="summary-card"></div>
+</div>
+
+<div class="grid-industries-bottom">
+  <div class="card scatter-card">
+    <div class="card-head">
+      <h2>성장·쇠퇴 4분면 산점도</h2>
+      <span class="muted">X 사업체 증감률 · Y 종사자 증감률 · 버블 크기 = 종사자 수</span>
+    </div>
+    <div class="scatter-wrap">
+      <svg id="quadrant-chart" viewBox="0 0 580 270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="성장 쇠퇴 4분면 산점도"></svg>
+      <div class="chart-tip" id="quad-tip"></div>
+    </div>
+  </div>
+  <div class="card table-card">
+    <div class="card-head">
+      <h2>업종별 성장·쇠퇴 표</h2>
+      <div class="table-tools">
+        <input type="search" id="t-search" placeholder="업종 검색" aria-label="업종 검색">
+        <select id="t-sort" aria-label="정렬">
+          <option value="est_growth">사업체 증감률</option>
+          <option value="wrk_growth">종사자 증감률</option>
+          <option value="establishments">사업체 수</option>
+          <option value="workers">종사자 수</option>
+          <option value="cagr3_est">3년 CAGR</option>
+          <option value="name">업종명</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table" id="ind-table"></table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'insight/vendor/d3.v7.min.js' %}"></script>
+<script src="{% static 'insight/js/common.js' %}"></script>
+<script src="{% static 'insight/js/industries.js' %}"></script>
+{% endblock %}

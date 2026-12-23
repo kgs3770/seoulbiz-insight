@@ -1,0 +1,59 @@
+{% extends "insight/base.html" %}
+{% load static %}
+{% block title %}기업지원 정책 제안 · SeoulBiz Insight{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>기업지원 정책 제안</h1>
+    <p class="sub">“서울에서 어떤 업종이 성장하고 있으며, 어떤 지역과 업종에 정책적 지원이 필요한가?”</p>
+  </div>
+  <div class="filterbar">
+    <label class="ctl"><span>기준연도</span><select id="p-year" aria-label="기준연도"></select></label>
+    <div class="seg-pills" id="p-view">
+      <button type="button" data-view="chart" class="on">차트</button>
+      <button type="button" data-view="table">표</button>
+    </div>
+    <a class="btn-primary" href="/report/download/?type=policy">⬇ 정책 제안서 MD</a>
+  </div>
+</div>
+
+<div class="notice-banner blue">
+  <span><b>데이터 해석 원칙</b> 사업체 수 감소만으로 해당 업종이 위기라고 단정하지 않습니다 — 사업체 증감률 · 고용(종사자) 증감률 · 특화도(LQ) · 고용 규모 · 변동성을 겹쳐 본 <b>복합 지원 필요 지수</b>로 우선순위를 정합니다.</span>
+  <span id="p-flagged"></span>
+</div>
+
+<div class="grid-policy-top">
+  <div class="card policy-bars-card">
+    <div class="card-head">
+      <h2>성장 상위 업종 vs 지원 필요 구×업종</h2>
+      <span class="muted">네이비 = 서울 성장 상위 업종(사업체 증감률) · 크림슨 = 지원 필요 상위 구×업종(지원 필요 지수)</span>
+    </div>
+    <div class="pbar-grid" id="p-bars"></div>
+    <div class="table-scroll" id="p-bars-table" style="display:none"><table class="data-table" id="p-table"></table></div>
+  </div>
+  <div class="card weights-card">
+    <div class="card-head"><h2>복합 지원 필요 지수 구성</h2><span class="muted">가중합 → 0~100 백분위</span></div>
+    <div id="p-weights"></div>
+    <div class="method-note" id="p-method"></div>
+  </div>
+</div>
+
+<div class="grid-policy-bottom">
+  <div class="card policy-table-card">
+    <div class="card-head">
+      <h2>고위험 모니터링 구×업종 <span class="muted" id="p-flag-sub"></span></h2>
+      <span class="muted">동반 감소 + 지수 상위 20% + 종사자 1,000명 이상</span>
+    </div>
+    <div class="table-scroll"><table class="data-table" id="p-risk-table"></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>정책 방향 카드</h2><span class="muted">지역 특성에 맞는 지원 방향</span></div>
+    <div class="dir-grid" id="p-dirs"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'insight/vendor/d3.v7.min.js' %}"></script>
+<script src="{% static 'insight/js/common.js' %}"></script>
+<script src="{% static 'insight/js/policy.js' %}"></script>
+{% endblock %}

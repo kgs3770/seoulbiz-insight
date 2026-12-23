@@ -1,0 +1,131 @@
+{% extends "insight/base.html" %}
+{% load static %}
+{% block title %}지역별 산업구조 비교 · 상권 분석 · SeoulBiz Insight{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>지역별 산업구조 비교 · 상권 분석</h1>
+    <p class="sub">자치구 A vs B 비교 · 입지계수(LQ) 히트맵 · 산업 집중도(HHI) · 상권 히트맵 &amp; 증감배지</p>
+  </div>
+</div>
+
+<div class="tabs" id="d-tabs" role="tablist">
+  <button type="button" data-tab="compare" class="on">① 지역 비교 (강남구 vs 금천구)</button>
+  <button type="button" data-tab="lq">② LQ 히트맵 · 집중도(HHI)</button>
+  <button type="button" data-tab="bd">③ 상권 분석</button>
+</div>
+
+<!-- ============ TAB 1: 지역 비교 ============ -->
+<section class="tab-panel on" id="tab-compare">
+  <div class="compare-filter">
+    <div class="cf-group"><span class="cf-lb">지역 A</span><select id="c-a" aria-label="지역 A"></select></div>
+    <div class="cf-group"><span class="cf-lb">지역 B</span><select id="c-b" aria-label="지역 B"></select></div>
+    <div class="cf-group"><span class="cf-lb">기간</span>
+      <div class="slider-wrap">
+        <input type="range" id="c-year" min="2021" max="2024" step="1" value="2024" aria-label="기준연도">
+        <span class="slider-year" id="c-year-label">2024년</span>
+      </div>
+    </div>
+    <div class="cf-group"><span class="cf-lb">보기</span>
+      <div class="seg-pills" id="c-view">
+        <button type="button" data-view="chart" class="on">차트</button>
+        <button type="button" data-view="table">표</button>
+      </div>
+    </div>
+    <div class="cf-spacer"></div>
+    <div class="cf-right">
+      <button class="link-btn" id="c-reset" type="button">↺ 초기화</button>
+      <a class="link-btn" href="/api/export/?dataset=stats&amp;format=csv">⬇ 데이터 다운로드</a>
+    </div>
+  </div>
+  <div class="summary-strip" id="c-summary"></div>
+  <div class="card compare-bars-card">
+    <div class="card-head">
+      <h2>산업별 비중 비교 <span class="muted">(자치구 전체 사업체 수 대비 %)</span></h2>
+      <span class="muted">네이비 = 지역 A · 크림슨 = 지역 B · 비중 차이와 LQ로 특화 산업을 판별</span>
+    </div>
+    <div class="compare-bars-grid" id="c-bars"></div>
+    <div class="table-scroll" id="c-table-wrap" style="display:none">
+      <table class="data-table" id="c-table"></table>
+    </div>
+  </div>
+  <div class="notice-banner blue" style="margin-top:10px">
+    <span><b>읽는 법</b> 비중(%) = 해당 산업 사업체 수 ÷ 자치구 전체 사업체 수 × 100 · <b>LQ</b> = (구 산업 비중) ÷ (서울 산업 비중), 1 초과면 서울 평균보다 특화</span>
+    <span>· <b>HHI</b> = Σ(산업 비중)²×10,000 (높을수록 특정 산업에 집중)</span>
+  </div>
+</section>
+
+<!-- ============ TAB 2: LQ 히트맵 ============ -->
+<section class="tab-panel" id="tab-lq">
+  <div class="compare-filter">
+    <div class="cf-group"><span class="cf-lb">기준연도</span><select id="l-year" aria-label="LQ 기준연도"></select></div>
+    <div class="cf-group"><span class="cf-lb">LQ 기준</span>
+      <div class="seg-pills" id="l-metric">
+        <button type="button" data-metric="workers" class="on">종사자 수</button>
+        <button type="button" data-metric="establishments">사업체 수</button>
+      </div>
+    </div>
+    <div class="cf-spacer"></div>
+    <span class="muted">행 = 자치구(HHI 높은 순) · 열 = 산업대분류(서울 규모 순) · 셀 값 = LQ (1.0 이상일 때 표기)</span>
+  </div>
+  <div class="grid-lq">
+    <div class="card heat-card">
+      <div class="card-head">
+        <h2>입지계수(LQ) 히트맵 <span class="muted">25개 자치구 × 19개 산업대분류</span></h2>
+        <span class="muted">색이 진할수록 특화도가 높음 (최대 4.0+)</span>
+      </div>
+      <div class="heat-wrap"><svg id="lq-heat" viewBox="0 0 1000 512" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block"></svg></div>
+      <div class="chart-tip" id="lq-tip"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>산업 집중도(HHI) 순위</h2><span class="muted">서울 전체 <b id="l-seoul-hhi">—</b></span></div>
+      <div class="cluster-legend" id="cluster-legend"></div>
+      <div class="hhi-list" id="hhi-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 3: 상권 분석 ============ -->
+<section class="tab-panel" id="tab-bd">
+  <div class="notice-banner sim">
+    <span><span class="tag-sim">시뮬레이션</span> <b>추정 매출지수 · 유동인구지수 · 폐업률 · 개업률</b>은 공공데이터 API 인증키 미연동 상태의 보완(시뮬레이션) 지표입니다.</span>
+    <span>· <span class="tag-real">실측</span> <b>사업체 수 · 증감률 · 점포 밀집도(사업체/㎢)</b>는 서울시 사업체조사 실측값 (API 키 연동 시 collectors/seoul_open_data.py로 자동 교체)</span>
+  </div>
+  <div class="grid-bd">
+    <div class="card bd-card">
+      <div class="card-head">
+        <h2>서울 상권 히트맵 <span class="muted" id="bd-sub"></span></h2>
+        <div class="seg-pills crimson" id="bd-layer">
+          <button type="button" data-layer="both" class="on">히트맵 + 증감배지</button>
+          <button type="button" data-layer="heat">히트맵</button>
+          <button type="button" data-layer="badge">증감배지</button>
+        </div>
+      </div>
+      <div class="bd-map-wrap" id="bd-map-wrap">
+        <svg id="bd-map" viewBox="0 0 960 490" preserveAspectRatio="xMidYMid meet" role="img" aria-label="서울 상권 히트맵"></svg>
+        <div class="chart-tip" id="bd-tip"></div>
+      </div>
+    </div>
+    <aside class="card bd-side">
+      <div class="filter-block">
+        <div class="fb-title">업종 필터</div>
+        <div class="chip-row" id="bd-industry"></div>
+      </div>
+      <div class="filter-block">
+        <div class="fb-title">히트맵 지표</div>
+        <div class="chip-row" id="bd-metric"></div>
+      </div>
+      <div class="hr-soft"></div>
+      <div class="card-head" style="margin-bottom:4px"><h3>상권 지표 상위 자치구</h3><span class="muted" id="bd-unit"></span></div>
+      <div class="bd-top-list" id="bd-toplist"></div>
+    </aside>
+  </div>
+</section>
+
+{{ geo|json_script:"geo-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'insight/vendor/d3.v7.min.js' %}"></script>
+<script src="{% static 'insight/js/common.js' %}"></script>
+<script src="{% static 'insight/js/districts.js' %}"></script>
+{% endblock %}

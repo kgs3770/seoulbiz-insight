@@ -1,0 +1,51 @@
+{% extends "insight/base.html" %}
+{% load static %}
+{% block title %}종합 분석 보고서 · SeoulBiz Insight{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>종합 분석 보고서</h1>
+    <p class="sub">서울시 사업체조사 실측 통계로 자동 생성된 Markdown 보고서 2종 — 웹 열람 및 다운로드</p>
+  </div>
+</div>
+
+<div class="report-head">
+  <div class="report-tabs" id="report-tabs">
+    <button type="button" class="report-tab {% if tab == 'growth' %}on{% endif %}" data-tab="growth">① 업종별 성장·쇠퇴 분석 보고서</button>
+    <button type="button" class="report-tab {% if tab == 'policy' %}on{% endif %}" data-tab="policy">② 지역별 기업지원 정책 제안서</button>
+  </div>
+  <div class="filterbar">
+    <span class="muted" id="report-file-name">{{ report_files.growth }}</span>
+    <a class="btn-primary" id="report-download" href="{% url 'report_download' %}?type={{ tab }}">⬇ Markdown 다운로드</a>
+  </div>
+</div>
+
+<div class="card report-card report-panel" id="panel-growth" {% if tab != 'growth' %}style="display:none"{% endif %}>
+  <div class="md-body">{{ growth_html|safe }}</div>
+</div>
+<div class="card report-card report-panel" id="panel-policy" {% if tab != 'policy' %}style="display:none"{% endif %}>
+  <div class="md-body">{{ policy_html|safe }}</div>
+</div>
+
+<div class="notice-banner blue" style="margin-top:10px">
+  <span><b>보고서 생성</b> <code>python manage.py generate_reports</code> — <code>reports/{{ report_files.growth }}</code> · <code>reports/{{ report_files.policy }}</code></span>
+  <span>· 모든 수치는 <code>/api/export/?dataset=stats&amp;format=csv</code> 로 원자료(2,080행) 내려받아 재현 가능</span>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const files = { growth: "{{ report_files.growth }}", policy: "{{ report_files.policy }}" };
+  const tabs = document.querySelectorAll("#report-tabs .report-tab");
+  function show(tab) {
+    tabs.forEach(function (t) { t.classList.toggle("on", t.dataset.tab === tab); });
+    document.getElementById("panel-growth").style.display = tab === "growth" ? "" : "none";
+    document.getElementById("panel-policy").style.display = tab === "policy" ? "" : "none";
+    document.getElementById("report-download").href = "{% url 'report_download' %}?type=" + tab;
+    document.getElementById("report-file-name").textContent = files[tab];
+    history.replaceState(null, "", "?tab=" + tab);
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { show(t.dataset.tab); }); });
+})();
+</script>
+{% endblock %}

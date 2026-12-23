@@ -1,0 +1,38 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title }} · SeoulBiz Insight{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'insight/css/style.css' %}">
+</head>
+<body class="page-{{ active }}" data-page="{{ active }}">
+<header class="topbar">
+  <a class="brand" href="{% url 'overview' %}">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="brand-text">
+      <span class="brand-name">SeoulBiz Insight</span>
+      <span class="brand-sub">서울 산업·기업 데이터 분석 플랫폼</span>
+    </span>
+  </a>
+  <nav class="mainnav" aria-label="주요 메뉴">
+    <a href="{% url 'overview' %}" class="{% if active == 'overview' %}on{% endif %}">산업 현황 대시보드</a>
+    <a href="{% url 'industries' %}" class="{% if active == 'industries' %}on{% endif %}">업종 성장·쇠퇴</a>
+    <a href="{% url 'districts' %}" class="{% if active == 'districts' %}on{% endif %}">지역·상권 비교</a>
+    <a href="{% url 'policy' %}" class="{% if active == 'policy' %}on{% endif %}">정책 제안</a>
+    <a href="{% url 'report' %}" class="{% if active == 'report' %}on{% endif %}">종합 보고서</a>
+  </nav>
+  <div class="topbar-meta">
+    <span class="snapshot-pill" title="서울특별시 사업체조사 기준일">데이터 기준일 {{ SNAPSHOT_DATE }}</span>
+  </div>
+</header>
+<main class="page-wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <span><strong>SeoulBiz Insight</strong> · 출처: {{ PRIMARY_SOURCE }} (서울특별시 데이터전략과) · 사업체조사 승인번호 제201005호</span>
+  <span>지도 경계: southkorea/seoul-maps · API 키 미연동 보완 지표(매출·유동인구·폐업률)는 <b>시뮬레이션</b>으로 명시</span>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>
