@@ -277,6 +277,12 @@ python manage.py test insight   # 21 tests OK
   보고서 다운로드, `build_dataset` 적재 건수(26·20·2,080·25)
 - **GitHub Actions CI** (`.github/workflows/ci.yml`) — `manage.py check` → `pytest tests -q` → `manage.py test insight` → `makemigrations --check --dry-run`
 
+![GitHub Actions CI 통과](docs/screenshots/08_github_actions_ci.png)
+
+> CI #1 (`ci: add GitHub Actions workflow`) **Success** — 57s · 모든 단계 통과 (`https://github.com/kgs3770/seoulbiz-insight/actions`)
+
+`docs/ci.yml.example` 은 같은 워크플로의 참고 사본입니다(저장소의 실제 워크플로는 GitHub 웹 UI에서 커밋한 `.github/workflows/ci.yml`).
+
 ---
 
 ## 9. 프로젝트 구조
@@ -300,8 +306,8 @@ seoulbiz-insight/
 │   └── processed/            seoul_business_stats.csv(실측 2,080행) · districts.csv · districts_geo.json · supplementary_indicators.csv · metadata.json
 ├── reports/                  seoul_industry_growth_report.md · seoul_policy_proposal.md
 ├── docs/
-│   ├── screenshots/          01_overview_map · 02_industries_growth · 03_district_compare · 04_policy_proposal · 05_report (+06_lq_heatmap · 07_business_district)
-│   └── ci.yml.example        GitHub Actions 워크플로(저장소에는 웹 UI로 .github/workflows/ci.yml 생성)
+│   ├── screenshots/          01_overview_map · 02_industries_growth · 03_district_compare · 04_policy_proposal · 05_report (+06_lq_heatmap · 07_business_district · 08_github_actions_ci)
+│   └── ci.yml.example        GitHub Actions 워크플로 참고 사본 (실제 워크플로는 .github/workflows/ci.yml)
 └── tests/                    test_analytics.py (pytest 37)
 ```
 
